@@ -35,10 +35,9 @@ fi
 while [[ "$current_epoch" -le "$end_epoch" ]]; do
     current_dtg=$(date -u -d "@$current_epoch" +%Y%m%d%H)
     year=${current_dtg:0:4}
-    #input_bufr="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/observations/${year}/synop_merged_${current_dtg}"
-    input_bufr="/ec/res4/scratch/sbjb/Projects/Anemoi/observations/meps_bufr_obs/ob${current_dtg}"
-    output_json_dir="/ec/res4/scratch/sbjb/Projects/Anemoi/observations/meps_json_obs/"
-    output_json="${output_json_dir}/ob_sp${current_dtg}.json"
+    input_bufr="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/observations/${year}/synop_merged_${current_dtg}"    
+    output_json_dir="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m_obs/${year}"
+    output_json="${output_json_dir}/ob${current_dtg}.json"
     
     echo "Running Bufr2json for ${current_dtg}"
 
