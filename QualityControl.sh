@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --qos=nf
-#SBATCH --time=06:00:00
+#SBATCH --time=12:00:00
 #SBATCH --cpus-per-task=1
 ##SBATCH --mem=24GB
-#SBATCH --job-name=QualityControl
+#SBATCH --job-name=QC08
 
 script_dir=/ec/res4/hpcperm/sbjb/github/carra2_t2m_fix
 source "/ec/res4/hpcperm/sbjb/github/carra2_t2m_fix/env.sh" qc
@@ -35,10 +35,14 @@ fi
 while [[ "$current_epoch" -le "$end_epoch" ]]; do
 
     current_dtg=$(date -u -d "@$current_epoch" +%Y%m%d%H)    
-    output_json_dir="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m/"
+    year=${current_dtg:0:4}
+    output_json_dir="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m/${year}"
     input_ob="${output_json_dir}/ob${current_dtg}.json"
-    output_qc="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m_qc/qc_obs_t2m_${current_dtg}.json"
-    input_fg="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/Firstguess4gridpp_nc/Firstguess4gridpp_${current_dtg}.nc"
+    output_qc="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m_qc/${year}_fix/qc_obs_t2m_${current_dtg}.json"
+    #output_qc="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/Firstguess4gridpp_nc/t2m/theBigTest/qc_obs_t2m_${current_dtg}.json"
+    #input_fg="/ec/res4/scratch/nor3005/CARRA2_t2m_fix/Firstguess4gridpp_nc/t2m/${year}_fix/Firstguess4gridpp_${current_dtg}.nc"
+    #input_fg="/ec/res4/scratch/nor3005/CARRA2_t2m_fix/Firstguess4gridpp_nc/t2m/2018/Firstguess4gridpp_${current_dtg}.nc"
+    input_fg="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/Firstguess4gridpp_nc/t2m/${year}_fix/Firstguess4gridpp_${current_dtg}.nc"
     rendered_config=$(mktemp)
 
     sed \
@@ -50,7 +54,7 @@ while [[ "$current_epoch" -le "$end_epoch" ]]; do
     echo "Running QualityControl for ${current_dtg} using ${input_ob} -> ${output_qc}"
    
     titan -i "$rendered_config" -dtg "$current_dtg" --domain carra2.json -v t2m \
-        --blacklist blacklist_t2m.json -o "$output_qc" \
+        --blacklist blacklist_t2m_${year}.json -o "$output_qc" \
         domain blacklist nometa redundancy plausibility fraction sct
 
     rm -f "$rendered_config"

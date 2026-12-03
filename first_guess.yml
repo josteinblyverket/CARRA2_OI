@@ -79,13 +79,14 @@ relative_humidity_2m:
           level: 842
           tri: 0
   grib2:
-    converter:
-      none:
-        discipline: 0
-        parameterCategory: 1
-        parameterNumber: 192
-        levelType: 103
-        level: 2
+    converter:      
+      perc2frac:
+        rh_perc:
+          discipline: 0
+          parameterCategory: 1
+          parameterNumber: 1
+          levelType: 103
+          level: 2
   netcdf:
     converter:
       none:

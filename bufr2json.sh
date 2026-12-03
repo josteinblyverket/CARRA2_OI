@@ -3,7 +3,7 @@
 #SBATCH --time=06:00:00
 #SBATCH --cpus-per-task=1
 ##SBATCH --mem=24GB
-#SBATCH --job-name=bufr2json
+#SBATCH --job-name=b2j22
 
 script_dir=/ec/res4/hpcperm/sbjb/github/carra2_t2m_fix
 source "$script_dir/env.sh" bufr2json
@@ -34,18 +34,19 @@ fi
 
 while [[ "$current_epoch" -le "$end_epoch" ]]; do
     current_dtg=$(date -u -d "@$current_epoch" +%Y%m%d%H)
-    input_bufr="/scratch/fasg/CARRA2/greenland_obs_issue/prepobs/merged/synop_merged_${current_dtg}"
-    output_json_dir="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/json/t2m"
-    output_json="${output_json_dir}/ob${current_dtg}.json"
-
+    year=${current_dtg:0:4}
+    #input_bufr="/ec/res4/scratch/sbjb/Projects/CARRA2/carra2_t2m_fix/observations/${year}/synop_merged_${current_dtg}"
+    input_bufr="/ec/res4/scratch/sbjb/Projects/Anemoi/observations/meps_bufr_obs/ob${current_dtg}"
+    output_json_dir="/ec/res4/scratch/sbjb/Projects/Anemoi/observations/meps_json_obs/"
+    output_json="${output_json_dir}/ob_sp${current_dtg}.json"
+    
     echo "Running Bufr2json for ${current_dtg}"
 
     mkdir -p "$output_json_dir"
 
     bufr2json -b "$input_bufr" -v \
-        airTemperatureAt2M relativeHumidityAt2M stationOrSiteName -o "$output_json" \
+        surfacePressure stationOrSiteName -o "$output_json" \
         -dtg "$current_dtg" -range 1800 || exit 1
     
-
     current_epoch=$((current_epoch + step_seconds))
 done
